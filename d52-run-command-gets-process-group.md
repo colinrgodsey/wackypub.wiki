@@ -1,0 +1,25 @@
+# D52: `run_command` gets process-group isolation and a configurable, disable-able timeout
+
+- **Area:** `tools`
+- **Status:** `completed`
+- **Canonical Source:** GitKB `wackypub/decisions/tools/d52-run-command-gets-process-group.md`
+
+---
+
+Implemented. Resolves the TODO parked during D51's design ("Should `run_command` gain a timeout?").
+
+**Process-group isolation, independently justified - not just a timeout prerequisite.** `executeTool` (`pkg/agent/agent_folder.go`) spawns every tool today with no `SysProcAttr`/`Setpgid` at all, so a spawned command's own children land in the same process group as `wackypub` itself. Confirmed by live observation, not just code inspection: this is the source of zombie processes noticed over time in real use - nothing has ever reaped a tool's orphaned grandchildren, because nothing isolates or tracks them as a group in the first place. Fixed regardless of the timeout question: `Setpgid: true` on every spawned command, mirroring the exact isolation `wackyproc`'s own supervisor (D51) already uses for the same reason.
+
+**Timeout mechanism, following the existing `--api-key`/`GEMINI_API_KEY` precedent exactly rather than inventing a new configuration convention.** New persistent flag `--command-timeout-seconds` (default 900 - 15 minutes), `-1` disables it entirely. Precedence resolved the same way `GetWorkspaceDir()`/`GetMaxToolTurns()` already do it (`cmd/root.go`): `RootCmd.PersistentFlags().Changed("command-timeout-seconds")` detects an explicit flag and wins outright; otherwise falls back to an env var (`WACKYPUB_COMMAND_TIMEOUT_SECONDS`), then the flag's own built-in default.
+
+**The env var needs zero new plumbing - it rides `LoadAgentDotEnv`, which already exists for exactly this purpose.** Wackypub already loads a workspace-root `.env` and applies it via `os.Setenv` before any agent's turn runs (called from `LoadFolderAgent`). Setting `WACKYPUB_COMMAND_TIMEOUT_SECONDS` in that file is already "workspace-level config via env var" the moment `os.Getenv` gets checked downstream - no new file format, no new loader, no new precedent to establish.
+
+**Threaded through exactly like `maxToolTurns` already is** - `cmd.newSDK()` resolves the value once via the precedence chain above, sets it on `AgentSDK`, flows down through `LoadFolderAgent` → `FolderAgent` → `executeTool`'s call site, the same path `maxToolTurns` already takes end to end.
+
+**On expiry, kill the whole process group, not just the root PID** - `exec.CommandContext`'s default cancellation only signals the root process; with `Setpgid: true` now isolating each spawned command into its own group, the timeout path sends the kill to `-pgid` instead, so a hung command's own children actually die with it rather than getting orphaned into exactly the zombie-process pattern this decision's first half fixes.
+
+**Error message stays generic** - no hardcoded mention of `wackyproc` or any other specific companion tool by name, confirmed as a requirement when this was originally parked.
+
+**Why**: closes a real, live-observed gap (zombie processes from unisolated child processes) that exists independent of the timeout question, and gives operators a way to recover from an agent accidentally running something that blocks forever (an unflagged interactive prompt, etc.) without forcing a specific duration on anyone - a 15-minute default is generous enough to almost never fire on legitimate work, configurable per-workspace with zero new config surface, and fully disable-able for anyone who'd rather not have it at all.
+
+**D51 addendum: `wackyproc wait` gets a 500-second max, silently clamped.** Caught in review after the fact - `wait <seconds>` had no upper bound, so a caller requesting an unreasonably long single wait would just block for that long, defeating the point of a tool meant to avoid tying up a turn on long-running work. `run_command`'s own D52 timeout would have incidentally rescued a wackypub-driven caller from this, but `wackyproc` is meant to work outside wackypub too, so it needed its own bound rather than relying on the caller's. Clamped, not rejected with an error - preserves `wait`'s existing "nothing finished in time" contract (empty string) rather than adding a new failure mode for a too-large request. Implemented as a small pure `clampWaitSeconds` helper specifically so the boundary logic could be unit-tested directly, without a test actually needing to block for 500 real seconds to prove the cap works. Also added, concurrently: a `wackyproc skill` command (bundled `SKILL.md`, same `//go:embed` pattern as wackypub's own `wackypub skill` a2a/ws skills) giving agents the "use `wackyproc run` instead of a synchronous `run_command` for anything long-running" guidance discussed during D52 - confirmed while reviewing it that `wackyproc` has no `prune`/cleanup command despite the original design doc proposing one; `.proc/` entries accumulate on disk indefinitely with no eviction, unlike wackypub's own scratchpad system. Not fixed here, just now honestly documented in the skill itself rather than silently absent.

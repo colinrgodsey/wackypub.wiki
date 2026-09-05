@@ -1,0 +1,13 @@
+# D45: Compaction routes through the real runner/`llmagent` pipeline instead of a hand-built request
+
+- **Area:** `compaction`
+- **Status:** `completed`
+- **Canonical Source:** GitKB `wackypub/decisions/compaction/d45-compaction-routes-through-the-real.md`
+
+---
+
+Implemented in `pkg/agent/compaction.go`, `pkg/agent/agent_folder.go`, `pkg/agent/sdk.go`, and `pkg/agent/compaction_test.go`. Verified live end-to-end (real `agent add`/`generate`/`compact --force` sequence against a mock OpenAI-compatible backend, wire request captured on both sides): the outgoing HTTP JSON body for a forced compaction call and for a normal `generate` call have byte-identical `messages[0]` (system role) and `messages[1]` (memory + first archived user turn), and byte-identical `tools` arrays - the exact prefix-parity the standing TODO asked for, not just a plausible design.
+
+**Also corrects D44's `default_compact.md` file placement**, caught in review immediately after: D44 shipped the real file at `pkg/agent/default_compact.md` with `examples/COMPACT.md` as a symlink pointing into it - backwards from where a human would expect the canonical, discoverable copy to live. Tried reversing the symlink direction first (real file in `examples/`, `pkg/agent/default_compact.md` a symlink pointing out to it) - confirmed live this doesn't work at all: `//go:embed` refuses to read a symlink as its source (`cannot embed irregular file`), regardless of what it points to. The only way to make `examples/COMPACT.md` the one real file is `main.go`'s existing pattern for `wackypub-a2a`/`wackypub-ws` (D34): embed it where a legal, non-`..` path can reach it (only `main.go`, since `examples/` isn't under `pkg/agent/`), then hand the string down - `adkAgent.DefaultCompactMD = bundledDefaultCompactMD`, set directly on `pkg/agent`'s own exported var (not staying at the `cmd` layer like the two skill vars, since `LoadCompactConfig` needs it deep inside `pkg/agent`, not just from CLI commands).
+
+**Cost, accepted deliberately**: `pkg/agent`'s test suite loses its self-contained embed of the real default content - `main.go` never runs under `go test`, so `compaction_test.go` gained a `TestMain` that reads the real `examples/COMPACT.md` via a relative `os.ReadFile` and seeds `DefaultCompactMD` before tests run, rather than every test getting the real shipped content for free the way the original `pkg/agent`-local embed provided. Chosen anyway over leaving the backwards symlink in place - discoverability at the location a person or agent would actually go looking outweighs the small loss of test self-containment for this one file.

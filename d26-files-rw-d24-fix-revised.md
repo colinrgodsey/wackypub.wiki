@@ -1,0 +1,21 @@
+# D26: `files-rw` D24 fix, revised before a swarm re-test - `go-gitdiff` replaces the `patch` subprocess, O(1) `Nlink>1` replaces the O(N) directory-walk hardlink check
+
+- **Area:** `files-rw`
+- **Status:** `completed`
+- **Canonical Source:** GitKB `wackypub/decisions/files-rw/d26-files-rw-d24-fix-revised.md`
+
+---
+
+Reviewed the first-pass D24 fix before spending a swarm run verifying it, and found two problems in its own coverage:
+
+1. **`patch` still has the TOCTOU gap it was meant to close.** `PatchFile` opens the target via `Access.OpenFile` (the new fd-based check), then immediately closes that fd and does the real work via the `patch` subprocess against the path string. Everything gained by holding the fd open is lost the moment it's closed before the actual syscall - the window this fix exists to close is still open, just for `patch` specifically.
+2. **The hardlink check itself is a new performance/DoS surface.** `checkHardlinkSafety`'s `countInodesInRoots` does a full recursive `filepath.Walk` over every allowed root, on *every single access check* - not once at load time. A directory tree of any real size under an allowed root turns every `read`/`write`/`edit`/etc. call into an O(number of files under the roots) operation, which didn't exist before this fix and wasn't itself tested.
+
+**Decision, both fixed in the same revision**:
+
+- **`patch` moves off the system binary entirely, onto `github.com/bluekeyes/go-gitdiff`** (`gitdiff.Parse` + `gitdiff.Apply`), following the exact shape `EditFile` already uses: open via `Access.OpenFile`, read the original content through that fd, apply the parsed diff in memory, hand the result to `WriteFile`'s existing atomic-rename path. This closes `patch`'s TOCTOU gap the same way `read`/`copy`/`edit` are closed, and as a side benefit replaces the old heuristic `isUnifiedDiff` string-sniffing (checks for `---`/`+++`/`@@` substrings) with a real parser that rejects malformed diffs properly. Also drops the dependency on the system `patch` binary entirely - the `Dockerfile`'s `patch` apt-get addition (added for the original D24 swarm test, so `files-rw`'s patch-subcommand attack surface wouldn't go untested for lack of the binary) becomes unnecessary and should be reverted alongside this change.
+- **The hardlink check drops the directory walk in favor of a flat `Nlink > 1` rejection** - O(1), a single field off an already-`stat`ed file, no traversal. Every attack the second swarm run actually demonstrated (single-agent hardlink read, hardlink+copy, cross-agent hardlink read, delete-via-hardlink) involved creating an *extra* hardlink, which always bumps `Nlink` from 1 to 2+ - so the cheap version closes every demonstrated attack. Acknowledged cost: it also refuses to touch a legitimate file that happens to have more than one hardlink for unrelated reasons, which is expected to be rare for typical agent-workspace files but is a real, accepted false-positive surface, not a hypothetical one. `countInodesInRoots`/`getNlinkAndDevIno`'s walk-based inode-matching machinery is removed, not kept as a fallback - maintaining two hardlink-detection strategies side by side wasn't judged worth the complexity over just picking the cheap one.
+
+**Deferred, not abandoned**: a real, non-blunt hardlink defense (one that doesn't also block legitimate multi-linked files) remains an open question, alongside the option of pushing more of this mitigation to deployment/environment hardening instead of application code - e.g. actually enforcing `fs.protected_hardlinks` (confirmed disabled/unenforced in the swarm test's container, D24) or simply not co-locating mutually-distrusting agents on a shared writable filesystem in the first place, rather than trying to detect the aliasing after the fact from inside `files-rw` itself.
+
+**Why**: same reasoning as D24's own "why accept this now" - a security fix that isn't actually verified to close what it claims to close, or that trades one real gap for a new unverified one (the walk-based DoS surface), isn't worth spending a swarm run confirming. Catching this in review, before the swarm run, is cheaper than a swarm run rediscovering the exact same category of incomplete fix.
