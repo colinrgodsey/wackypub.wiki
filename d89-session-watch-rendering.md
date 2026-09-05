@@ -1,7 +1,7 @@
 # D89: wackydiscord renders verbose output from the session.jsonl watch (single source of truth)
 
 - **Area:** `wackydiscord`
-- **Status:** `in-review`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/wackydiscord/d89-session-watch-rendering.md`
 
 ---
