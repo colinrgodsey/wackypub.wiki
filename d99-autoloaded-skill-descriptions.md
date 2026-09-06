@@ -1,7 +1,7 @@
 # D99: always_load skills render their description in the SKILL block
 
 - **Area:** `skills`
-- **Status:** `in-review`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/skills/d99-autoloaded-skill-descriptions.md`
 
 ---
