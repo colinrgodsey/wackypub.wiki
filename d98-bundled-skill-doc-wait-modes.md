@@ -1,7 +1,7 @@
 # D98: bundled wackyproc skill documents both wait modes and terminal-invisibility contract
 
 - **Area:** `wackyproc`
-- **Status:** `in-review`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/wackyproc/d98-bundled-skill-doc-wait-modes.md`
 
 ---

@@ -1,7 +1,7 @@
 # D97: wackyproc persists CRASHED state in a dedicated crash marker file
 
 - **Area:** `wackyproc`
-- **Status:** `in-review`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/wackyproc/d97-crashed-status-persistence.md`
 
 ---

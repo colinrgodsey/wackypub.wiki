@@ -1,7 +1,7 @@
 # D96: wackyproc wait rejects negative timeouts with an explicit validation error
 
 - **Area:** `wackyproc`
-- **Status:** `in-review`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/wackyproc/d96-negative-wait-timeout-validation.md`
 
 ---
