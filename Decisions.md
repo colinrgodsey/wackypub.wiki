@@ -105,7 +105,10 @@ All design decisions in WackyPub are managed canonically in **GitKB** and mirror
 | [D99: always_load skills render their description in the SKILL block](d99-autoloaded-skill-descriptions) | `skills` | **completed** | RenderAutoloadedSkills (pkg/agent/skill.go) renders always-loaded skills as `<SKILL name="X">body</SKILL>` - name and body only... |
 | [D100: examples/ holds example hooks; a2a-announce-self becomes a hook instead of an always_load skill](d100-examples-dir-and-a2a-announce-hook) | `repo-layout` | **completed** | 1. The repo-root hooks/on-user-message/ directory (00-date) is example content living where real workspace hooks belong. 2. The... |
 | [D101: bail-turn size guards - persist cap, retry breaker, error transparency, seed clamp](d101-bail-turn-size-guards) | `continuation` | **completed** |  |
-| [D102: wackydiscord interaction allowlist (/claim + /unclaim)](d102-wackydiscord-interaction-allowlist) | `architecture` | *ready* |  |
-| [D104: Delete unused FolderAgent.RunWithRunner method](d104-cleanup-unused-runwithrunner) | `continuation` | *ready* |  |
-| [D105: Document AGENTS.md state-injection gotcha in skill pack or examples/](d105-document-agentsmd-state-injection-gotcha) | `continuation` | *ready* |  |
-| [D106: Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash](d106-a2a-skill-prefer-tool-linked-wackypub) | `continuation` | *ready* |  |
+| [D102: wackydiscord interaction allowlist (/claim + /unclaim)](d102-wackydiscord-interaction-allowlist) | `architecture` | **completed** |  |
+| [D104: Delete unused FolderAgent.RunWithRunner method](d104-cleanup-unused-runwithrunner) | `continuation` | **completed** |  |
+| [D105: Document AGENTS.md state-injection gotcha in skill pack or examples/](d105-document-agentsmd-state-injection-gotcha) | `continuation` | **completed** |  |
+| [D106: Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash](d106-a2a-skill-prefer-tool-linked-wackypub) | `continuation` | **completed** |  |
+| [D107: Rename wackyproc and create an embedded skill if we keep it as a separate binary](d107-wackyproc-rename-and-skill) | `continuation` | **completed** |  |
+| [D116: REMOTE_MANIFEST dispatch layer for wackypub agent backends](d116-remote-manifest-dispatch-layer-for-wackypub-agent-backends) | `architecture` | **completed** |  |
+| [D117: wackyacp — producer-side ACP bridge binary](d117-wackyacp-producer-side-acp-bridge-binary) | `architecture` | **completed** |  |

@@ -1,7 +1,7 @@
 # D104: Delete unused FolderAgent.RunWithRunner method
 
 - **Area:** `continuation`
-- **Status:** `ready`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/continuation/d104-cleanup-unused-runwithrunner.md`
 
 ---
@@ -34,3 +34,8 @@ Steady state: no change. Triggered state: PR opens, reviewer (rusty or claude) c
 Verdict: READY — easy-win confirmed, no framing work needed.
 Pre-Shop Five FAST: 1) Remove dead RunWithRunner to shrink surface. 2) Implementer deletes, reviewer verifies no callers; no unrelated refactors. 3) PR opens, test sweep passes, merges. 4) Method stays gone with clean `go test -race` over time. 5) No other file-scope changes.
 Tightening: confirm zero callers with code-intelligence callers/dead check before deletion, not grep alone.
+
+
+## Closed (2026-09-20 audit)
+
+Merged #17 (d1925b7).

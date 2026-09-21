@@ -3,19 +3,16 @@
 Tasks are managed in the GitKB Kanban board.
 
 ## Open Decisions
-- **D102** (`ready`): wackydiscord interaction allowlist (/claim + /unclaim)
-- **D104** (`ready`): Delete unused FolderAgent.RunWithRunner method
-- **D105** (`ready`): Document AGENTS.md state-injection gotcha in skill pack or examples/
-- **D106** (`ready`): Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash
+None. Every recorded decision is implemented and merged.
 
 ## Most Recent Decisions
-- **D106** (`ready`): Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash
-- **D105** (`ready`): Document AGENTS.md state-injection gotcha in skill pack or examples/
-- **D104** (`ready`): Delete unused FolderAgent.RunWithRunner method
-- **D102** (`ready`): wackydiscord interaction allowlist (/claim + /unclaim)
+- **D117** (`completed`): wackyacp — producer-side ACP bridge binary
+- **D116** (`completed`): REMOTE_MANIFEST dispatch layer for wackypub agent backends
+- **D107** (`completed`): Rename wackyproc and create an embedded skill if we keep it as a separate binary
+- **D106** (`completed`): Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash
+- **D105** (`completed`): Document AGENTS.md state-injection gotcha in skill pack or examples/
+- **D104** (`completed`): Delete unused FolderAgent.RunWithRunner method
+- **D102** (`completed`): wackydiscord interaction allowlist (/claim + /unclaim)
 - **D101** (`completed`): bail-turn size guards - persist cap, retry breaker, error transparency, seed clamp
-- **D100** (`completed`): examples/ holds example hooks; a2a-announce-self becomes a hook instead of an always_load skill
-- **D99** (`completed`): always_load skills render their description in the SKILL block
-- **D98** (`completed`): bundled wackyproc skill documents both wait modes and terminal-invisibility contract
 
 To view the full task graph and acceptance criteria, run `git-kb board` in the workspace.

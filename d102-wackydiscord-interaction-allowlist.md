@@ -1,7 +1,7 @@
 # D102: wackydiscord interaction allowlist (/claim + /unclaim)
 
 - **Area:** `architecture`
-- **Status:** `ready`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/architecture/d102-wackydiscord-interaction-allowlist.md`
 
 ---
@@ -135,3 +135,8 @@ Rationale (reasoned, not arbitrary):
 - **Q3 (claim-race hardening):** Should `/claim` require a Discord permission (e.g., guild admin) or be disabled entirely in favor of a pre-seeded `WACKYDISCORD_OWNER_ID` env owner? That fully closes the first-claimer window.
 - **Q4 (default policy sign-off):** Confirm DEFAULT-CLOSED + `WACKYDISCORD_DEFAULT_OPEN` escape hatch is acceptable given it changes behavior for existing open deployments on upgrade.
 ```
+
+
+## Closed (2026-09-20 audit)
+
+D102 merged #4 (6015c34).

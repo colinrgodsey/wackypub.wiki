@@ -1,7 +1,7 @@
 # D106: Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash
 
 - **Area:** `continuation`
-- **Status:** `ready`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/continuation/d106-a2a-skill-prefer-tool-linked-wackypub.md`
 
 ---
@@ -34,3 +34,8 @@ Steady state: no change. Triggered state: PR opens, reviewer (rusty or claude) c
 Verdict: READY — easy-win confirmed, no framing work needed.
 Pre-Shop Five FAST: 1) Steer agents to direct tool-linked wackypub invocation to avoid shell-quoting failures. 2) Skill editor updates guidance; no auth or tool-resolution change. 3) Skill merges, applies on next agent load. 4) Fewer backtick/quote dispatch failures over time. 5) Not changing wackyproc resolution or A2A auth in this iteration.
 Tightening: quote the exact skill paragraph to replace and keep the wackyproc path as explicitly discouraged, not removed.
+
+
+## Closed (2026-09-20 audit)
+
+Merged #23 (dbe176e).

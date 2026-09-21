@@ -1,7 +1,7 @@
 # D105: Document AGENTS.md state-injection gotcha in skill pack or examples/
 
 - **Area:** `continuation`
-- **Status:** `ready`
+- **Status:** `completed`
 - **Canonical Source:** GitKB `wackypub/decisions/continuation/d105-document-agentsmd-state-injection-gotcha.md`
 
 ---
@@ -34,3 +34,8 @@ Steady state: no change. Triggered state: PR opens, reviewer (rusty or claude) c
 Verdict: READY — easy-win confirmed, no framing work needed.
 Pre-Shop Five FAST: 1) Warn AGENTS.md authors away from brace-delimited identifiers that InjectSessionState treats as lookups. 2) Doc writer adds note; no auth change; forbidden: changing ADK injection behavior here. 3) Note merges, authors read it at authoring time. 4) Fewer hard "state key does not exist" failures from AGENTS.md braces. 5) Not fixing upstream ADK escaping in this iteration.
 Tightening: name the exact doc location and include one minimal failing `{EXAMPLE}` vs safe alternative.
+
+
+## Closed (2026-09-20 audit)
+
+Merged #19 (284d5a9).
