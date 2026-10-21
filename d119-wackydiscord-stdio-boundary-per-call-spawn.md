@@ -13,7 +13,7 @@ wackydiscord was compiled against wackypub as a Go module. It imported `pkg/agen
 Two consequences:
 
 1. **Version coupling.** The bot is rebuilt whenever wackypub changes, because it consumes wackypub's Go API rather than a protocol.
-2. **File-system coupling.** The bot read `session.jsonl` directly (`bot/watcher.go`, 246 lines of fsnotify, plus hash/offset catch-up), which is precisely the last thing preventing full decoupling. See [[wackypub/decisions/session/d118-session-watch-protocol-seq-cursors]].
+2. **File-system coupling.** The bot read `session.jsonl` directly (`bot/watcher.go`, 246 lines of fsnotify, plus hash/offset catch-up), which is precisely the last thing preventing full decoupling. See [d118-session-watch-protocol-seq-cursors](d118-session-watch-protocol-seq-cursors).
 
 ## Decision
 
@@ -62,7 +62,7 @@ Sever the module dependency: the bot **launches the `wackypub` binary and speaks
 ## Implications
 
 - **The spawner MUST kill its children.** This is a hard requirement on the stdio client, owned by the spawn side. `state.go`'s crash-recovery path clears `IsGenerating` unconditionally on load, which was safe only because the agent used to die with the bot. If the bot restarts while a spawned `wackypub` is still generating, the bot will claim it is not generating while the turn continues and the session grows. Killing children makes the invariant hold by construction — and the shipped code gets there structurally, via `exec.CommandContext(ctx, bin, "stdio-serve")` plus `reapGrace = 5s`, rather than by relying on a deferred close. (`InspectAgentLocks` may already answer "is a turn in flight", but killing is simpler and does not depend on it.)
-- **Orphans are a new operator failure surface.** The child is a real process tree. Reaping discipline mirrors [[wackypub/decisions/architecture/d117-wackyacp-producer-side-acp-bridge-binary]] and D116's `teardownBridge`: a bare `exec.Cmd.Cancel` orphans grandchildren.
+- **Orphans are a new operator failure surface.** The child is a real process tree. Reaping discipline mirrors [d117-wackyacp-producer-side-acp-bridge-binary](d117-wackyacp-producer-side-acp-bridge-binary) and D116's `teardownBridge`: a bare `exec.Cmd.Cancel` orphans grandchildren.
 - **The bot must keep unsetting `AGENT2AGENT` and the call-chain env var at startup**, and must preserve that across the spawn — otherwise a child inherits a stale call chain and makes different authorization decisions than the operator intended.
 - **Net code reduction, with the filesystem layer gone.** Roughly 320–350 lines deleted (`watcher.go` 246 outright, `DiffUnsyncedTurns` −46, compaction-marker scan −11) against ~80–120 added for the poll loop, spawn-and-reap helper, and seq plumbing: net on the order of −200 to −250 lines. `watcher_rendering_test.go` also goes or retargets, pushing the number further down.
 - **Acceptance is auditable, not aspirational:** no `pkg/agent` import outside `pkg/agent/v1` (production *and* tests), **zero `session.jsonl` opens**, and every current feature still works — bind, chat, tool activity, `/compact`, `/aside`, `/add`, attachments, allowlist.
@@ -78,8 +78,8 @@ Sever the module dependency: the bot **launches the `wackypub` binary and speaks
 
 **Follow-ups that landed on D118/D119 surfaces, all verified in `git log`:**
 - wackypub#70 `2d8659c` — `ReadSession` stamps #65 sequence numbers. This was the actual **stream-C blocker**: the cursor swap was unusable while `ReadSession` dropped `seq`.
-- wackypub#71 `d254af4` — stamp the allocated seq on `AddUserTurn` and `AddMedia` response turns, closing the echo gap tracked on [[tasks/wackypub/adduserturn-response-seq-echo-gap]].
-- [[decisions/architecture/d120-sessionturn-content-json-1to1]] via wackypub#77 `d4eaa6a`, consumed bot-side by wackydiscord#19 `959617b` (`SessionTurn.ContentJson` unmarshalled into `genai.Content`). This supersedes the lossy `role`+`parts` projection that phoebe's audit worked around.
+- wackypub#71 `d254af4` — stamp the allocated seq on `AddUserTurn` and `AddMedia` response turns, closing the echo gap tracked on [adduserturn-response-seq-echo-gap](adduserturn-response-seq-echo-gap).
+- [d120-sessionturn-content-json-1to1](d120-sessionturn-content-json-1to1) via wackypub#77 `d4eaa6a`, consumed bot-side by wackydiscord#19 `959617b` (`SessionTurn.ContentJson` unmarshalled into `genai.Content`). This supersedes the lossy `role`+`parts` projection that phoebe's audit worked around.
 
 **Acceptance criteria:** met and independently reviewed (claude + agy) per Dranbo, 2026-09-27 — no `pkg/agent` import outside `pkg/agent/v1` in production *and* tests, zero `session.jsonl` opens, every existing feature working.
 
@@ -87,18 +87,18 @@ Sever the module dependency: the bot **launches the `wackypub` binary and speaks
 
 1. **The bot-side lifecycle is option (b), not per-call** — see *Decision* and *Alternatives considered*. A claim that the shipped lifecycle was "per-call spawn exactly as specified" does not survive reading `bot/client.go`.
 2. **Bridged agents are refused, not served.** `dispatch()` returns an error for any agent with a bridge route: "wackydiscord drives native agents over the stdio protocol only". The comment explains the refusal is deliberate — falling through to the native client "would let a same-named local folder answer for an agent that lives behind a bridge." That is a real behavioural boundary of this decision, and it is the wackydiscord-side counterpart of D118's native-only-v1 scope. A user binding a bridged agent gets a refusal, not a degraded experience.
-3. **Option (b) lifecycle requires explicit respawn-on-death semantics.** When the long-lived child dies mid-uptime (e.g. SIGKILL, crash, or transport drop), gRPC returns `Unavailable` with poisoned pipes (`failed to write client preface: write |1: file already closed`). Because the child is long-lived rather than per-call, the bot stays permanently poisoned until restart. Resolved by introducing `serverGuard`: transparent respawn on transport failure (bounded to 3 attempts with interval throttling), tearing down the dead child and launching a fresh `stdio-serve` instance before retrying the failed operation. Tracked on [[bugs/wackydiscord/no-stdio-serve-respawn-on-death]].
+3. **Option (b) lifecycle requires explicit respawn-on-death semantics.** When the long-lived child dies mid-uptime (e.g. SIGKILL, crash, or transport drop), gRPC returns `Unavailable` with poisoned pipes (`failed to write client preface: write |1: file already closed`). Because the child is long-lived rather than per-call, the bot stays permanently poisoned until restart. Resolved by introducing `serverGuard`: transparent respawn on transport failure (bounded to 3 attempts with interval throttling), tearing down the dead child and launching a fresh `stdio-serve` instance before retrying the failed operation. Tracked on [no-stdio-serve-respawn-on-death](no-stdio-serve-respawn-on-death).
 
 Also newly recorded: the bot depends on a **narrowed `AgentClient` interface — 15 calls of the 60 the protocol offers**, deliberately, so that "adding a call to the bot becomes a deliberate change here instead of silent scope creep."
 
 ## Related
 
-- [[tasks/wackydiscord/decouple-from-sdk-stdio]] — the audit this decision is drawn from (per-symbol disposition, cursor migration, lifecycle options)
-- [[wackypub/decisions/session/d118-session-watch-protocol-seq-cursors]] — the surface that made the watcher deletable; this decision is blocked without it
-- [[wackypub/decisions/architecture/d112-protobuf-service-implementation-replaces-the]] — the service this boundary carries
-- [[wackypub/decisions/architecture/d116-remote-manifest-dispatch-layer-for-wackypub-agent-backends]] — process-tree teardown discipline reused here
-- [[wackypub/decisions/architecture/d117-wackyacp-producer-side-acp-bridge-binary]] — the sibling producer-side bridge, same per-call lifecycle philosophy
-- [[note/wackypub/wackydiscord-over-a-stdio-cli-boundary-evaluation]] and [[note/wackypub/wackydiscord-stdio-product-perspective]] — the evaluation and product-perspective notes
-- [[decisions/architecture/d120-sessionturn-content-json-1to1]] — makes the session read 1:1 with `genai.Content`, removing the lossy projection this boundary initially inherited
-- [[tasks/wackypub/adduserturn-response-seq-echo-gap]] — the seq-echo gap on the cursor surface this decision consumes, closed by wackypub#71
-- [[bugs/wackydiscord/no-stdio-serve-respawn-on-death]] — bot never respawns a dead stdio-serve child; resolved via serverGuard bounded respawn
+- [decouple-from-sdk-stdio](decouple-from-sdk-stdio) — the audit this decision is drawn from (per-symbol disposition, cursor migration, lifecycle options)
+- [d118-session-watch-protocol-seq-cursors](d118-session-watch-protocol-seq-cursors) — the surface that made the watcher deletable; this decision is blocked without it
+- [d112-protobuf-service-implementation-replaces-the](d112-protobuf-service-implementation-replaces-the) — the service this boundary carries
+- [d116-remote-manifest-dispatch-layer-for-wackypub-agent-backends](d116-remote-manifest-dispatch-layer-for-wackypub-agent-backends) — process-tree teardown discipline reused here
+- [d117-wackyacp-producer-side-acp-bridge-binary](d117-wackyacp-producer-side-acp-bridge-binary) — the sibling producer-side bridge, same per-call lifecycle philosophy
+- [wackydiscord-over-a-stdio-cli-boundary-evaluation](wackydiscord-over-a-stdio-cli-boundary-evaluation) and [wackydiscord-stdio-product-perspective](wackydiscord-stdio-product-perspective) — the evaluation and product-perspective notes
+- [d120-sessionturn-content-json-1to1](d120-sessionturn-content-json-1to1) — makes the session read 1:1 with `genai.Content`, removing the lossy projection this boundary initially inherited
+- [adduserturn-response-seq-echo-gap](adduserturn-response-seq-echo-gap) — the seq-echo gap on the cursor surface this decision consumes, closed by wackypub#71
+- [no-stdio-serve-respawn-on-death](no-stdio-serve-respawn-on-death) — bot never respawns a dead stdio-serve child; resolved via serverGuard bounded respawn

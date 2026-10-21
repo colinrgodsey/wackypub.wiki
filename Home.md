@@ -4,7 +4,7 @@ WackyPub is a modular multi-agent runtime and workspace management framework bui
 
 ### Quick Links
 - 📐 **[Architecture Overview](Architecture)** — Core runtime, folder agent model, and storage design.
-- 📜 **[Architectural Decisions Record (ADR)](Decisions)** — Master index of all 108 design decisions (D1–D117).
+- 📜 **[Architectural Decisions Record (ADR)](Decisions)** — Master index of all 112 design decisions (D1–D121).
 - 🗺️ **[Roadmap & Backlog](Roadmap)** — In-flight decisions and upcoming milestones.
 
 ---

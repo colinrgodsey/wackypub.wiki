@@ -10,7 +10,7 @@
 
 Frontends that want to show an agent working had no protocol surface to consume. wackydiscord and humans read `session.jsonl` **directly**: `bot/watcher.go` was 246 lines of fsnotify with 400/1200 ms debounce, plus hash/offset catch-up, plus a `<COMPACTION_NOTICE>`/`<CONTINUATION>` marker scan. Three problems follow from that:
 
-1. **Module coupling.** A consumer that opens the file is bound to the file's format and to the module that writes it. This is the one thing that blocked [[tasks/wackydiscord/decouple-from-sdk-stdio]] — "wackydiscord should only call wackypub over the protocol, which is entirely possible now EXCEPT for session-file watching" (Colin, 2026-09-23).
+1. **Module coupling.** A consumer that opens the file is bound to the file's format and to the module that writes it. This is the one thing that blocked [decouple-from-sdk-stdio](decouple-from-sdk-stdio) — "wackydiscord should only call wackypub over the protocol, which is entirely possible now EXCEPT for session-file watching" (Colin, 2026-09-23).
 2. **Position is not addressable.** File offsets and content hashes are not stable under compaction: compaction replaces the turn prefix, so a positional or hash-anchored consumer must re-derive where it was from content and marker strings. That derivation was the entire complexity of `DiffUnsyncedTurns`.
 3. **No observation surface at all** for passive watching — a bound Discord chat cannot watch an agent while *another* agent is talking to it, because our default is no persistent processes and nothing exposed the stream.
 
@@ -36,7 +36,7 @@ Plus a CLI skin: `wackypub agent <id> watch [--raw] [--since-seq N] [--last N]`.
 
 **Backpressure is honest.** Per-subscriber buffering (`maxSubscriberBuffer = 64`); when a buffer fills, the **oldest** pending events are trimmed and `lastEmittedSeq` advances only over what was actually sent, so the remainder is re-read from disk on the next pass. `dropped_events` is reported on the stream. A slow consumer loses latency, never the tail, and never silently.
 
-**Durable replay = session turns + live-only ephemerals.** There is no separate tool-journal file. Colin's ruling, verbatim from [[tasks/wackypub/retire-session-watch]] ("DECISION: the journal is REMOVED", 2026-09-25):
+**Durable replay = session turns + live-only ephemerals.** There is no separate tool-journal file. Colin's ruling, verbatim from [retire-session-watch](retire-session-watch) ("DECISION: the journal is REMOVED", 2026-09-25):
 
 > "replay = session turns + live-only ephemerals. yeah lets ditch the extra journal. its a whole new file, whole extra mechanism, just to log a thing that doesnt actually happen (its an attempt, not an effect)."
 
@@ -66,7 +66,7 @@ Plus a CLI skin: `wackypub agent <id> watch [--raw] [--since-seq N] [--last N]`.
 - **Detection is the product answer to restoration.** A cursor above the seq of a restored or copied agent dir used to stall silently forever (`rewound=false`, zero events). It now reports `rolled_back`, and the consumer resets to `baseline_seq`.
 - The fsnotify dependency disappears from consumers entirely.
 - **Live delivery is a latency property, not a correctness property.** The subscribe loop re-reads the file on a 50 ms ticker regardless of registration order, so correctness never depends on wake ordering. The no-gap guarantee comes from register-before-snapshot, and it is pinned by `TestReplayThenLiveNoGapLoadBearingOrdering`.
-- Bridged agents (agy/claude over [[wackypub/decisions/architecture/d117-wackyacp-producer-side-acp-bridge-binary]]) are **out of scope for v1 — native agents only.** Mapping bridged sessions is wackyacp work and is likely v2. This is a stated non-goal, not an oversight, but it is a real gap for anyone watching a bridged agent today.
+- Bridged agents (agy/claude over [d117-wackyacp-producer-side-acp-bridge-binary](d117-wackyacp-producer-side-acp-bridge-binary)) are **out of scope for v1 — native agents only.** Mapping bridged sessions is wackyacp work and is likely v2. This is a stated non-goal, not an oversight, but it is a real gap for anyone watching a bridged agent today.
 - The journal removal means there is no durable record of denied or failed tool attempts. Debugging those is a live-watch or model-context concern, not a forensic one.
 
 ## Implementation status
@@ -83,7 +83,7 @@ Two review findings are worth preserving because they are easy to re-introduce:
 
 ## Related
 
-- [[tasks/wackypub/retire-session-watch]] — the full history: archon's design, Colin's topology ruling, both review rounds, the journal decision, the merge
-- [[tasks/wackydiscord/decouple-from-sdk-stdio]] — the consumer this unblocks
-- [[wackypub/decisions/architecture/d112-protobuf-service-implementation-replaces-the]] — the service surface these two RPCs extend
-- [[wackypub/decisions/architecture/d117-wackyacp-producer-side-acp-bridge-binary]] — the bridged-agent case explicitly deferred to v2
+- [retire-session-watch](retire-session-watch) — the full history: archon's design, Colin's topology ruling, both review rounds, the journal decision, the merge
+- [decouple-from-sdk-stdio](decouple-from-sdk-stdio) — the consumer this unblocks
+- [d112-protobuf-service-implementation-replaces-the](d112-protobuf-service-implementation-replaces-the) — the service surface these two RPCs extend
+- [d117-wackyacp-producer-side-acp-bridge-binary](d117-wackyacp-producer-side-acp-bridge-binary) — the bridged-agent case explicitly deferred to v2

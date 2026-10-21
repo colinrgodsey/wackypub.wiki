@@ -2,7 +2,7 @@
 
 - **Area:** `architecture`
 - **Status:** `completed`
-- **Canonical Source:** GitKB `decisions/architecture/d120-sessionturn-content-json-1to1.md`
+- **Canonical Source:** GitKB `wackypub/decisions/architecture/d120-sessionturn-content-json-1to1.md`
 
 ---
 
@@ -51,7 +51,7 @@ Review chain: agy implemented both halves; phoebe began review (turn lost to the
 
 ## Related
 
-- [[wackypub/decisions/architecture/d112-protobuf-service-implementation-replaces-the]] - the service surface this amends; its lossy-conversion caveat is retired by this decision
-- [[bugs/wackypub/sessionpart-drops-thought-flag]] - the triggering bug, with the full root-cause chain
-- [[wackypub/decisions/wackydiscord/d119-wackydiscord-stdio-boundary-per-call-spawn]] - the boundary that surfaced the loss
-- [[tasks/wackypub/a2a-async-reply-pattern]] - the revised async design that shipped in the same window
+- [d112-protobuf-service-implementation-replaces-the](d112-protobuf-service-implementation-replaces-the) - the service surface this amends; its lossy-conversion caveat is retired by this decision
+- [sessionpart-drops-thought-flag](sessionpart-drops-thought-flag) - the triggering bug, with the full root-cause chain
+- [d119-wackydiscord-stdio-boundary-per-call-spawn](d119-wackydiscord-stdio-boundary-per-call-spawn) - the boundary that surfaced the loss
+- [a2a-async-reply-pattern](a2a-async-reply-pattern) - the revised async design that shipped in the same window

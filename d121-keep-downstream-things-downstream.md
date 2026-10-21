@@ -2,7 +2,7 @@
 
 - **Area:** `architecture`
 - **Status:** `completed`
-- **Canonical Source:** GitKB `decisions/architecture/d121-keep-downstream-things-downstream.md`
+- **Canonical Source:** GitKB `wackypub/decisions/architecture/d121-keep-downstream-things-downstream.md`
 
 ---
 
