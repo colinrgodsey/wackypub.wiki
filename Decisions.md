@@ -110,9 +110,12 @@ All design decisions in WackyPub are managed canonically in **GitKB** and mirror
 | [D105: Document AGENTS.md state-injection gotcha in skill pack or examples/](d105-document-agentsmd-state-injection-gotcha) | `continuation` | **completed** |  |
 | [D106: Update wackypub-a2a skill to prefer tool-linked wackypub over wackyproc-wrapped bash](d106-a2a-skill-prefer-tool-linked-wackypub) | `continuation` | **completed** |  |
 | [D107: Rename wackyproc and create an embedded skill if we keep it as a separate binary](d107-wackyproc-rename-and-skill) | `continuation` | **completed** |  |
+| [D112: Protobuf Service Implementation Replaces the SDK Facade; CLI Becomes an In-Process Client](d112-protobuf-service-implementation-replaces-the) | `architecture` | **completed** |  |
 | [D116: REMOTE_MANIFEST dispatch layer for wackypub agent backends](d116-remote-manifest-dispatch-layer-for-wackypub-agent-backends) | `architecture` | **completed** |  |
 | [D117: wackyacp — producer-side ACP bridge binary](d117-wackyacp-producer-side-acp-bridge-binary) | `architecture` | **completed** |  |
 | [D118: session watch protocol — seq-stamped event stream over the shared log, no daemon](d118-session-watch-protocol-seq-cursors) | `session` | **completed** |  |
 | [D119: wackydiscord over a stdio boundary — per-call spawn, bot-local state, seq cursor](d119-wackydiscord-stdio-boundary-per-call-spawn) | `wackydiscord` | **completed** |  |
 | [D120: SessionTurn.content_json delivers genai.Content 1:1 over the protocol](d120-sessionturn-content-json-1to1) | `architecture` | **completed** |  |
 | [D121: Keep downstream things downstream - the wackypub protocol is the contract, wackypub is its reference implementation](d121-keep-downstream-things-downstream) | `architecture` | **completed** |  |
+| [D123: wackyproc stays zero-daemon - rearm is explicit, no auto-rearm, no restart policy](d123-wackyproc-rearm-is-explicit-no-restart-policy) | `wackyproc` | **completed** |  |
+| [D124: nothing specific to our workspace goes into any repo](d124-nothing-workspace-specific-in-repos) | `architecture` | **completed** |  |
